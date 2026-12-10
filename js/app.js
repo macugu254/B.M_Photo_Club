@@ -9,6 +9,9 @@ const MAX_NOTE = 280;
 const MAX_NOTES_PER_PHOTO = 8;
 const PAGE = 24;
 
+// Capital first letter on every word ("the best is yet to come" -> "The Best Is Yet To Come"). Other letters stay as typed.
+const titleCase = (s) => String(s || "").replace(/\s+/g, " ").trim().replace(/(^|[\s"\u201C\u2018(\-\/])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+
 const $ = (id) => document.getElementById(id);
 const statusEl = $("status"), grid = $("grid"), emptyEl = $("empty");
 
@@ -73,13 +76,7 @@ function makeCard(p) {
         </div>
         <blockquote><p class="line"></p><footer class="who"></footer></blockquote>
         <ol class="notes"></ol>
-        <form class="note-form" hidden>
-          <textarea maxlength="${MAX_NOTE}" aria-label="Your note"></textarea>
-          <div class="form-row">
-            <span class="count">0/${MAX_NOTE}</span>
-            <button class="btn" type="submit" disabled>Add note</button>
-          </div>
-        </form>
+        <button class="btn note-open" type="button" hidden>Add note</button>
         <p class="full-note" hidden>The back of this photo is full (8 notes). Try another photo.</p>
         <div class="signin-note" hidden>
           <span>Sign in to add a note.</span>
@@ -94,7 +91,7 @@ function makeCard(p) {
     photoBtn: q(".photo-btn"), caption: q(".caption"), sqs: el.querySelectorAll(".sq"), by: q(".row .by"),
     full: q(".full-link"), flipBtn: q(".flip-btn"), removeBtn: q(".remove-btn"),
     front: q(".front"), back: q(".back"), turnBtn: q(".turn-btn"), line: q(".line"), who: q(".who"), notes: q(".notes"),
-    form: q(".note-form"), ta: q("textarea"), count: q(".count"), submit: q(".note-form .btn"),
+    form: q(".note-open"),
    signin: q(".signin-note"), fullNote: q(".full-note"),
   };
   r.line.id = "l-" + p.id;
@@ -117,7 +114,7 @@ function makeCard(p) {
     r.front.inert = on; r.back.inert = !on;
     if (on) {
       if (!r.notesLoaded) loadNotes(r);
-      setTimeout(() => (!r.form.hidden ? r.ta : r.turnBtn).focus({ preventScroll: true }), 350);
+      setTimeout(() => (!r.form.hidden ? r.form : r.turnBtn).focus({ preventScroll: true }), 350);
     } else setTimeout(() => r.flipBtn.focus({ preventScroll: true }), 350);
   };
   r.photoBtn.addEventListener("click", () => flip(true));
@@ -126,26 +123,8 @@ function makeCard(p) {
   el.addEventListener("keydown", (e) => { if (e.key === "Escape" && el.classList.contains("flipped")) flip(false); });
   q(".sign-in-btn").addEventListener("click", startSignIn);
 
-  // Note form
-  const sync = () => {
-    r.count.textContent = r.ta.value.length + "/" + MAX_NOTE;
-    r.submit.disabled = !r.ta.value.trim();
-  };
-  r.ta.addEventListener("input", sync);
-  r.form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const text = r.ta.value.trim().slice(0, MAX_NOTE);
-    if (!text) return;
-    r.submit.disabled = true; r.submit.textContent = "Adding…";
-    try {
-      const note = await data.addNote(r.p.id, { text });
-      r.p.noteCount++;
-      r.ta.value = ""; sync();
-      if (r.notesLoaded) { r.list.push(note); renderNotes(r); } else await loadNotes(r);
-      setStatus("");
-    } catch (err) { setStatus(msg(err)); r.submit.disabled = false; }
-    r.submit.textContent = "Add note";
-  });
+  // Add note: opens the guide window
+  r.form.addEventListener("click", () => openNote(r));
 
   // Remove photo (password checked by the database)
   const pwForm = q(".pw-form"), pwInput = q(".pw-input"), pwErr = q(".pw-err"), pwSubmit = pwForm.querySelector('button[type="submit"]');
@@ -183,7 +162,6 @@ function updateCard(r) {
   r.full.href = p.imageUrl;
   r.line.textContent = "\u201C" + p.line + "\u201D";
   r.who.textContent = p.who + (p.source ? ", " + p.source : "");
-  r.ta.placeholder = "Write your note\u2026";
   r.removeBtn.hidden = !(user && (user.id === p.userId || user.isAdmin));
   r.form.hidden = !user;
   r.signin.hidden = !!user;
@@ -222,9 +200,10 @@ function renderNotes(r) {
   for (const n of list) {
     const li = document.createElement("li");
     const t = document.createElement("span"); t.className = "text";
-    t.append(n.text);
+    t.append(n.who ? "\u201C" + n.text + "\u201D" : n.text);
     const sig = document.createElement("span"); sig.className = "sig";
-    const who = document.createElement("span"); who.textContent = "— " + nameFor(n.userId, n.authorName);
+    const who = document.createElement("span");
+    who.textContent = (n.who ? "\u2014 " + n.who + (n.source ? ", " + n.source : "") + " \u00B7 added by " : "\u2014 ") + nameFor(n.userId, n.authorName);
     sig.appendChild(who);
     if (user && (n.userId === user.id || user.isAdmin)) {
       const del = document.createElement("button");
@@ -284,7 +263,7 @@ function applyUser(u) {
   $("account").hidden = !u;
   $("account-name").textContent = u ? u.name : "";
   $("add-btn").hidden = false;
-  if (!u) { $("upload").hidden = true; }
+  if (!u) { $("upload-dialog").close(); $("note-dialog").close(); }
   for (const r of cards.values()) updateCard(r);
 }
 
@@ -323,14 +302,15 @@ const showUpErr = (t) => { up.err.textContent = t; up.err.hidden = false; };
 
 $("add-btn").addEventListener("click", () => {
   if (!user) { startSignIn(); return; }
-  up.form.hidden = false; up.choose.focus();
+  $("upload-dialog").showModal();
 });
-up.cancel.addEventListener("click", () => { resetUpload(); up.form.hidden = true; });
+up.cancel.addEventListener("click", () => { resetUpload(); $("upload-dialog").close(); });
 up.choose.addEventListener("click", () => up.file.click());
 $("up-line").addEventListener("input", syncUpload);
 $("up-who").addEventListener("input", syncUpload);
 $("up-agree").addEventListener("change", syncUpload);
 $("up-rules-link").addEventListener("click", () => {
+  $("upload-dialog").close();
   const d = $("rules"); d.open = true;
   d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   d.querySelector("summary").focus({ preventScroll: true });
@@ -367,18 +347,52 @@ up.form.addEventListener("submit", async (e) => {
   try {
     const p = await data.addPhoto({
       full: up.full, thumb: up.thumb,
-      caption: up.caption.value.trim().slice(0, 80),
-      line: $("up-line").value.trim().slice(0, 150),
-      who: $("up-who").value.trim().slice(0, 60),
-      source: $("up-source").value.trim().slice(0, 80),
+      caption: titleCase(up.caption.value).slice(0, 80),
+      line: titleCase($("up-line").value).slice(0, 150),
+      who: titleCase($("up-who").value).slice(0, 60),
+      source: titleCase($("up-source").value).slice(0, 80),
     });
     photos.unshift(p);
     addCards([p], { atStart: true });
-    resetUpload(); up.form.hidden = true;
+    resetUpload(); $("upload-dialog").close();
     setStatus("Photo added.");
   } catch (err) {
     showUpErr(err.code === "unknown" ? "The upload didn't go through. Try again." : msg(err));
     up.submit.disabled = false; up.submit.textContent = "Add to gallery";
+  }
+});
+
+// ---- Add note window ------------------------------------------------------
+let noteCard = null;
+const nt = { dlg: $("note-dialog"), form: $("note-form"), line: $("nt-line"), who: $("nt-who"), source: $("nt-source"), err: $("nt-err"), submit: $("nt-submit") };
+const syncNote = () => { nt.submit.disabled = !nt.line.value.trim() || !nt.who.value.trim(); };
+function openNote(r) {
+  noteCard = r;
+  nt.line.value = nt.who.value = nt.source.value = "";
+  nt.err.hidden = true; nt.submit.textContent = "Add note"; syncNote();
+  nt.dlg.showModal();
+}
+nt.line.addEventListener("input", syncNote);
+nt.who.addEventListener("input", syncNote);
+$("nt-cancel").addEventListener("click", () => nt.dlg.close());
+nt.form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const r = noteCard;
+  if (!r || !user) return;
+  nt.submit.disabled = true; nt.submit.textContent = "Adding…"; nt.err.hidden = true;
+  try {
+    const note = await data.addNote(r.p.id, {
+      line: titleCase(nt.line.value).slice(0, 150),
+      who: titleCase(nt.who.value).slice(0, 60),
+      source: titleCase(nt.source.value).slice(0, 80),
+    });
+    r.p.noteCount++;
+    nt.dlg.close();
+    if (r.notesLoaded) { r.list.push(note); renderNotes(r); } else await loadNotes(r);
+    setStatus("");
+  } catch (err) {
+    nt.err.textContent = msg(err); nt.err.hidden = false;
+    nt.submit.disabled = false; nt.submit.textContent = "Add note";
   }
 });
 
@@ -410,3 +424,4 @@ async function start() {
   emptyEl.hidden = photos.length > 0;
 }
 start();
+ 
