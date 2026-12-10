@@ -213,3 +213,19 @@ header.top { border-bottom: 3px double var(--ink); }
 .empty, .site-footer { border-color: var(--ink); }
 .upload .preview { background: var(--paper); }
 .account .link-btn.quiet { color: var(--ink); text-decoration: underline; }
+
+/* ---- Pop-up windows ---- */
+.dlg { padding: 0; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink);
+  width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-shadow: var(--shadow); }
+#upload-dialog { width: min(680px, calc(100vw - 32px)); }
+.dlg::backdrop { background: rgba(46, 36, 27, .75); }
+.dlg .upload { margin: 0; border: 0; box-shadow: none; background: transparent; }
+.dlg-form { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.dlg-title { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 28px; line-height: 1.1; }
+.upload .dlg-title { grid-column: 1 / -1; }
+.dlg-help { margin: 0; color: var(--muted); font-size: 14px; }
+.dlg-form label { font-size: 13px; font-weight: 600; }
+.dlg-form input[type="text"] { width: 100%; padding: 10px 12px; border-radius: 0; border: 1px solid var(--line); background: var(--surface); }
+.dlg-form .err { color: var(--danger); font-size: 14px; margin: 0; }
+.dlg-form .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.note-open { align-self: flex-start; }
