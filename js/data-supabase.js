@@ -141,23 +141,25 @@ function toNote(row) {
     userId: row.user_id,
     authorName: row.profiles?.display_name || "A member",
     text: row.body,
+    who: row.who || "",
+    source: row.source || "",
     createdAt: row.created_at,
   };
 }
 
 export async function listNotes(photoId) {
   const { data, error } = await sb.from("notes")
-    .select("id, user_id, body, created_at, profiles(display_name)")
+    .select("id, user_id, body, who, source, created_at, profiles(display_name)")
     .eq("photo_id", photoId).order("created_at", { ascending: true }).limit(500);
   if (error) throw fail(codeFrom(error), error);
   return (data || []).map(toNote);
 }
 
-export async function addNote(photoId, { text }) {
+export async function addNote(photoId, { line, who, source }) {
   if (!currentUser) throw fail("not_signed_in");
   const { data, error } = await sb.from("notes")
-    .insert({ photo_id: photoId, body: text })
-    .select("id, user_id, body, created_at, profiles(display_name)").single();
+    .insert({ photo_id: photoId, body: line, who, source })
+    .select("id, user_id, body, who, source, created_at, profiles(display_name)").single();
   if (error) throw fail(codeFrom(error), error);
   return toNote(data);
 }
