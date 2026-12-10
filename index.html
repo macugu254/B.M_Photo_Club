@@ -85,7 +85,9 @@
     </div>
   </details>
 
-  <form class="upload" id="upload" hidden>
+  <dialog class="dlg" id="upload-dialog" aria-labelledby="upload-title">
+  <form class="upload" id="upload">
+    <h2 class="dlg-title" id="upload-title">Add a photo</h2>
     <div class="preview" id="up-preview">No photo chosen</div>
     <div class="fields">
       <div>
@@ -119,6 +121,31 @@
       </div>
     </div>
   </form>
+  </dialog>
+
+  <dialog class="dlg" id="note-dialog" aria-labelledby="note-title">
+    <form class="dlg-form" id="note-form">
+      <h2 class="dlg-title" id="note-title">Write on the back</h2>
+      <p class="dlg-help">Add a line from a song, a movie or a person, famous or not.</p>
+      <div class="field">
+        <label for="nt-line">Line on the back</label>
+        <input type="text" id="nt-line" maxlength="150" autocomplete="off" placeholder="From a song, a movie or a person">
+      </div>
+      <div class="field">
+        <label for="nt-who">Who said it or sang it</label>
+        <input type="text" id="nt-who" maxlength="60" autocomplete="off" placeholder="My grandmother">
+      </div>
+      <div class="field">
+        <label for="nt-source">Song or film title (optional)</label>
+        <input type="text" id="nt-source" maxlength="80" autocomplete="off">
+      </div>
+      <p class="err" id="nt-err" role="alert" hidden></p>
+      <div class="actions">
+        <button class="btn" type="submit" id="nt-submit" disabled>Add note</button>
+        <button class="btn ghost" type="button" id="nt-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 
   <p class="hint">
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.6-3.7M13.5 8a5.5 5.5 0 0 1-9.6 3.7M12.3 1.8v2.7H9.6M3.7 14.2v-2.7h2.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
@@ -141,4 +168,5 @@
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
+
 
