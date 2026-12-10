@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BM Photo Club</title>
+<meta name="description" content="Every photo has a line on its back: from a song, a movie or a person.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Caveat:wght@500;600&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/intro.css">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+</head>
+<body>
+  <div class="intro" id="intro" role="dialog" aria-label="Welcome to BM Photo Club">
+  <button class="skip" id="intro-skip" type="button">Skip</button>
+  <div class="stage">
+    <div class="lift">
+      <div class="card">
+        <div class="face front"><img alt="BM Photo Club logo" src="images/logo-1024.png"></div>
+        <div class="face back">
+          <span class="sq">No. 1</span>
+          <div class="rule"></div>
+          <div class="note">
+            <div class="hand"><span class="write">Welcome to <b>BM Photo Club</b></span></div>
+            <div class="sig"><span class="write">Every photo has a line on its back</span></div>
+          </div>
+          <div class="foot">BM Photo Club</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/intro.js"></script>
+<div class="wrap">
+  <div class="account" id="account" hidden>
+    <span id="account-name"></span>
+    <button class="link-btn quiet" id="sign-out" type="button">Sign out</button>
+  </div>
+
+  <header class="top">
+    <div>
+    <img class="logo" src="images/logo-1024.png" alt="BM Photo Club logo" width="72" height="72">
+      <h1>BM Photo Club</h1>
+      <p class="tagline">Every photo has a line on its back.</p>
+      <p class="lede">Share a photo you love and write a line on the back: from a song, a movie or a person, famous or not. Turn photos over and leave a note.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="add-btn" type="button" hidden>
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        Add a photo
+      </button>
+    </div>
+  </header>
+
+  <details class="rules" id="rules" open>
+    <summary><span>Club Rules</span><span class="rules-sub">What to write, and what to post</span></summary>
+    <div class="rules-body">
+      <section>
+        <h3>What to write on the back</h3>
+        <ol start="1">
+          <li><strong>Pick one:</strong> a line from a song, a line from a movie, or a line from a person, famous or not.</li>
+          <li><strong>Keep it to one short line.</strong> Don't paste whole lyrics or speeches.</li>
+          <li><strong>Give credit.</strong> Say who said or sang it. Add the song or film title if there is one.</li>
+        </ol>
+      </section>
+      <section>
+        <h3>Photos</h3>
+        <ol start="4">
+          <li><strong>Post your own photos,</strong> or ones you have permission to share.</li>
+          <li><strong>Ask before you post people.</strong> Under 18s need a parent's or guardian's OK. If someone asks for a photo to come down, it comes down.</li>
+          <li><strong>Keep personal details out.</strong> No phone numbers, addresses or ID cards.</li>
+        </ol>
+      </section>
+      <section>
+        <h3>Be kind</h3>
+        <ol start="7">
+          <li><strong>Nothing offensive, mocking or embarrassing,</strong> in photos, lines or notes.</li>
+          <li><strong>No ads or spam.</strong></li>
+          <li><strong>Admins remove anything that breaks these rules.</strong></li>
+        </ol>
+      </section>
+    </div>
+  </details>
+
+  <form class="upload" id="upload" hidden>
+    <div class="preview" id="up-preview">No photo chosen</div>
+    <div class="fields">
+      <div>
+        <button class="btn ghost" type="button" id="up-choose">Choose a photo</button>
+        <input type="file" id="up-file" accept="image/png,image/jpeg,image/webp,image/gif,image/heic" hidden>
+      </div>
+      <div class="field">
+        <label for="up-caption">Caption (optional)</label>
+        <input type="text" id="up-caption" maxlength="80" placeholder="Sunday walk by the lake">
+      </div>
+      <div class="field">
+        <label for="up-line">The line for the back</label>
+        <input type="text" id="up-line" maxlength="150" placeholder="From a song, a movie or a person">
+      </div>
+      <div class="field">
+        <label for="up-who">Who said or sang it</label>
+        <input type="text" id="up-who" maxlength="60" placeholder="My grandmother">
+      </div>
+      <div class="field">
+        <label for="up-source">Song or film title (optional)</label>
+        <input type="text" id="up-source" maxlength="80">
+      </div>
+      <div class="agree">
+        <input type="checkbox" id="up-agree">
+        <label for="up-agree">I've read the <button type="button" class="link-btn inline" id="up-rules-link">Club Rules</button>, and this photo follows them.</label>
+      </div>
+      <p class="err" id="up-err" role="alert" hidden></p>
+      <div class="actions">
+        <button class="btn" type="submit" id="up-submit" disabled>Add to gallery</button>
+        <button class="btn ghost" type="button" id="up-cancel">Cancel</button>
+      </div>
+    </div>
+  </form>
+
+  <p class="hint">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.6-3.7M13.5 8a5.5 5.5 0 0 1-9.6 3.7M12.3 1.8v2.7H9.6M3.7 14.2v-2.7h2.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    Tap a photo to turn it over.
+  </p>
+  <p class="status" id="status" role="status">Loading photos…</p>
+  <section class="grid" id="grid" aria-label="Photos"></section>
+  <div class="empty" id="empty" hidden><strong>No photos yet</strong>Sign in and add the first photo with the button above.</div>
+  <div class="more" id="more-wrap" hidden><button class="btn ghost" id="more" type="button">Show more photos</button></div>
+  <footer class="site-footer">
+    <h2>Contact</h2>
+    <p>Questions, photo removal requests or ideas for the club? Get in touch.</p>
+    <ul>
+      <li>Email: <a href="mailto:brianmacugu254@gmail.com">brianmacugu254@gmail.com</a></li>
+      <li>Phone / WhatsApp: <a href="https://wa.me/254115983555">+254 115983555</a></li>
+    </ul>
+  </footer>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
